@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#002147">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Internet CBT">
+    <title>Cambridge 2210 Ch5 - Internet & Its Uses CBT</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --navy: #002147; --caie-blue: #0000ff; --paper-yellow: #fffde7; --gold: #fbc02d; --bg: #525659; --error-red: #d9534f; }
+        body { font-family: "Times New Roman", serif; background-color: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; overflow-x: hidden; }
+        .exam-page { background: white; width: 850px; min-height: 1100px; padding: 60px; box-shadow: 0 0 30px rgba(0,0,0,0.5); position: relative; margin-bottom: 100px; box-sizing: border-box; overflow: hidden; }
+        .exam-page > * { position: relative; z-index: 1; }
+        .exam-page::after { content: "Designed by Adeel Kapasi"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-35deg); font-size: clamp(1.1rem, 6vw, 1.8rem); font-family: Arial, sans-serif; color: rgba(0,33,71,0.18); letter-spacing: 0.12em; white-space: nowrap; pointer-events: none; user-select: none; z-index: 0; max-width: 94%; overflow: hidden; }
+        .cambridge-header { border-bottom: 3px solid #000; margin-bottom: 20px; padding-bottom: 10px; }
+        .logo-text { font-family: Arial, sans-serif; font-size: 1.4rem; font-weight: bold; }
+        .candidate-box { display: grid; grid-template-columns: 1fr 150px 150px; border: 2px solid #000; margin: 20px 0; }
+        .candidate-box div { border: 1px solid #000; padding: 10px; }
+        .box-label { font-family: Arial; font-size: 0.8rem; font-weight: bold; display: block; margin-bottom: 5px; }
+        .box-input { width: 95%; border: none; font-size: 1.1rem; font-weight: bold; font-family: 'Courier New'; outline: none; text-transform: uppercase; }
+        .instructions { font-size: 0.95rem; line-height: 1.4; border-top: 2px solid #000; padding-top: 20px; margin-top: 20px; }
+        .instructions h3 { text-decoration: underline; font-family: Arial; margin-bottom: 10px; }
+        .exam-header { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; font-family: Arial, sans-serif; font-weight: bold; text-transform: uppercase; flex-wrap: wrap; gap: 8px; }
+        .q-text { font-size: 1.25rem; line-height: 1.6; margin-bottom: 20px; }
+        .marks { font-weight: bold; text-align: right; margin-top: 10px; font-family: Arial; }
+        .topic-badge { display: inline-block; background: var(--navy); color: white; padding: 2px 8px; font-size: 0.7rem; border-radius: 4px; margin-bottom: 10px; font-family: Arial; }
+        .jump-select { padding: 6px 12px; font-size: 0.95rem; font-family: Arial; border: 1px solid #666; border-radius: 4px; cursor: pointer; }
+        .line-input { border: none; border-bottom: 1px solid #999; width: 100%; height: 40px; margin-bottom: 12px; outline: none; font-family: 'Courier New'; font-size: 1.15rem; color: var(--caie-blue); }
+        .cloze-input { border: none; border-bottom: 1px solid #999; min-width: 80px; max-width: 200px; padding: 4px 8px; font-family: 'Courier New'; font-size: 1rem; color: var(--caie-blue); outline: none; display: inline; }
+        .match-table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 1rem; }
+        .match-table th, .match-table td { border: 1px solid #000; padding: 10px 12px; text-align: left; font-family: Arial, sans-serif; }
+        .match-table input { border: none; border-bottom: 1px solid #666; width: 100%; min-width: 100px; padding: 6px; font-family: 'Courier New'; font-size: 1rem; color: var(--caie-blue); outline: none; }
+        .tick-table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 0.95rem; }
+        .tick-table th, .tick-table td { border: 1px solid #000; padding: 10px 12px; text-align: left; }
+        .tick-table select { padding: 6px 10px; font-family: Arial; font-size: 0.95rem; min-width: 100px; }
+        .tick-table input[type="radio"] { cursor: pointer; }
+        .scenario-box { background: #f8f9fa; border-left: 4px solid var(--navy); padding: 16px 20px; margin: 16px 0; font-style: italic; }
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; background: #222; padding: 12px 8px 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 8px; z-index: 2000; flex-wrap: wrap; box-sizing: border-box; }
+        .nav-btn { background: #444; color: white; border: 1px solid #666; padding: 10px 16px; min-height: 44px; min-width: 44px; cursor: pointer; border-radius: 4px; font-weight: bold; font-family: Arial; font-size: 0.85rem; transition: 0.3s; flex: 1 1 auto; max-width: 140px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+        .nav-btn:hover { background: #666; }
+        .nav-btn:disabled { background: #333; color: #888; cursor: not-allowed; opacity: 0.7; }
+        #ms-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.98); z-index: 3000; display: none; padding: 60px; box-sizing: border-box; overflow-y: auto; }
+        .total-score { font-size: 1.5rem; font-weight: bold; color: var(--navy); margin-bottom: 25px; padding: 15px; background: #f0f8ff; border: 2px solid var(--navy); border-radius: 8px; }
+        @media (max-width: 900px) {
+            .exam-page::after { letter-spacing: 0.1em; }
+            body { padding: 12px 8px 100px; overflow-x: hidden; }
+            .exam-page { width: 100%; max-width: 100%; padding: 20px 12px; margin-bottom: 120px; box-sizing: border-box; }
+            .candidate-box { grid-template-columns: 1fr; }
+            .nav-bar { padding: 10px 6px; gap: 6px; }
+            .nav-btn { padding: 10px 12px; font-size: 0.8rem; min-width: 70px; max-width: 110px; }
+            .q-text { font-size: 1.1rem; }
+        }
+        @media (max-width: 600px) {
+            .exam-page::after { letter-spacing: 0.06em; }
+            body { padding: 8px 4px 100px; }
+            .exam-page { padding: 12px 8px; margin-bottom: 120px; }
+            .nav-bar { flex-direction: row; flex-wrap: wrap; justify-content: space-evenly; padding: 8px 4px max(8px, env(safe-area-inset-bottom)); gap: 6px; }
+            .nav-btn { flex: 1 1 calc(50% - 6px); max-width: none; min-width: 60px; padding: 12px 6px; font-size: 0.72rem; }
+            .exam-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="exam-page">
+    <div id="ms-overlay">
+        <h1 style="color:var(--error-red); border-bottom: 5px solid var(--error-red); font-family: Arial;">MARKING SCHEME - CONFIDENTIAL</h1>
+        <div id="ms-total" class="total-score"></div>
+        <div id="ms-content"></div>
+        <div style="display:flex; gap:10px;">
+            <button onclick="saveToPDF()" class="nav-btn" style="background:var(--navy); margin-top:40px;">SAVE RESPONSE TO PDF</button>
+        </div>
+    </div>
+    <div id="cover-page-content">
+        <div class="cambridge-header">
+            <span class="logo-text">Cambridge O Level Computer Science 2210</span>
+            <div style="float:right; text-align:right; font-family:Arial; font-weight:bold;">CHAPTER 5<br>Internet &amp; Its Uses</div>
+            <div style="clear:both;"></div>
+        </div>
+        <div class="candidate-box">
+            <div><span class="box-label">CANDIDATE NAME</span><input type="text" id="cand-name" class="box-input" placeholder="Enter Full Name"></div>
+            <div><span class="box-label">CENTRE NUMBER</span><input type="text" id="centre-num" class="box-input" placeholder="PK001"></div>
+            <div><span class="box-label">CANDIDATE NUMBER</span><input type="text" id="cand-num" class="box-input" placeholder="0000"></div>
+        </div>
+        <div class="instructions">
+            <h3>INSTRUCTIONS</h3>
+            <ul><li>Answer <b>all</b> questions.</li><li>Write your answers in the spaces provided.</li><li>The number of marks is given in brackets [ ] at the end of each question.</li><li>Calculators must <b>not</b> be used.</li></ul>
+            <h3>SYLLABUS COVERAGE – CHAPTER 5</h3>
+            <ul><li><b>Internet &amp; WWW:</b> Internet vs World Wide Web, URLs, DNS</li><li><b>Web Technologies:</b> HTTP/HTTPS, HTML, Web browsers</li><li><b>Web Hosting:</b> Web servers, Domain names, Cookies</li></ul>
+            <div style="text-align:center; margin-top:50px; border:1px solid #000; padding:20px;"><b>Click "NEXT" to begin. Mark &amp; Review is available only when you have completed all questions.</b></div>
+        </div>
+    </div>
+    <div id="exam-questions-view" style="display:none;">
+        <div class="exam-header">
+            <span>CIE 2210 Chapter 5 – Internet &amp; Its Uses</span>
+            <span>Jump: <select id="jump-select" class="jump-select" onchange="jumpTo(parseInt(this.value))"><option value="0">Q1</option></select></span>
+            <span id="progress-text">Question 1 of 40</span>
+        </div>
+        <div id="main-content"></div>
+    </div>
+</div>
+<div class="nav-bar">
+    <button class="nav-btn" onclick="prev()">← PREVIOUS</button>
+    <button class="nav-btn" id="review-btn" style="background:#27ae60" onclick="showMS()" disabled>REVIEW &amp; MARK</button>
+    <button class="nav-btn" id="next-btn" style="background:var(--navy)" onclick="next()">NEXT →</button>
+    <button class="nav-btn" style="background:#e67e22" onclick="saveToPDF()">SAVE PDF</button>
+</div>
+<script>
+const bank = [
+    { topic: "Internet vs WWW", type: 'text', marks: 2, q: "1 State the difference between the Internet and the World Wide Web. [2]", ms: "Internet: global network of networks / WAN. WWW: collection of websites and web pages accessed via Internet / uses Internet", expected: ["internet","network","www","web","page","website","global","wan"] },
+    { topic: "Cloze", type: 'cloze', marks: 5, q: "2 Use the following words to complete the paragraph below. Each word can be used once, more than once or not at all.<br><br><b>Internet &nbsp; WWW &nbsp; URL &nbsp; DNS &nbsp; web server</b><br><br>The |BLANK| is a global network of networks. The |BLANK| is a collection of web pages accessed via the Internet. A |BLANK| is a unique address that identifies a web page. The |BLANK| translates domain names into IP addresses. Web pages are stored on a |BLANK| . [5]", blanks: [["internet"], ["www","world wide web"], ["url"], ["dns","domain name system"], ["web server","server"]], ms: "Internet, WWW, URL, DNS, web server", expected: { b0: ["internet"], b1: ["www","world wide web"], b2: ["url"], b3: ["dns","domain name system"], b4: ["web server","server"] } },
+    { topic: "Match Table", type: 'match_table', marks: 4, q: "3 Complete the table below. Write the correct term or definition in each empty box. [4]", cols: ["Term", "Definition"], rows: [{ term: "URL", def: null }, { term: null, def: "Translates domain names into IP addresses" }, { term: "HTML", def: null }, { term: null, def: "Secure version of HTTP that encrypts data" }], ms: "URL: Uniform Resource Locator; DNS; HTML: Hypertext Markup Language; HTTPS", expected: { r0c1: ["uniform","resource","locator"], r1c0: ["dns","domain name"], r2c1: ["hypertext","markup","language"], r3c0: ["https"] } },
+    { topic: "Scenario", type: 'text', marks: 3, q: "4 A student opens a web browser and types https://www.cambridge.org/qualifications into the address bar. The web page loads successfully.<br><br>(a) Identify the protocol used. [1]<br>(b) Identify the domain name. [1]<br>(c) State what the browser uses to translate the domain name into an IP address. [1]", lines: 3, ms: "(a) https (b) www.cambridge.org (c) DNS", expected: ["https","cambridge","dns","domain name"] },
+    { topic: "DNS", type: 'text', marks: 2, q: "5 Describe the purpose of DNS. [2]", ms: "Translates domain names to IP addresses; like a phone book for the Internet", expected: ["domain","ip","address","translate","convert","phone","book"] },
+    { topic: "HTTP", type: 'text', marks: 1, q: "6 What does HTTP stand for? [1]", ms: "Hypertext Transfer Protocol", expected: ["hypertext","transfer","protocol","http"] },
+    { topic: "HTTP/HTTPS", type: 'text', marks: 2, q: "7 What is the difference between HTTP and HTTPS? [2]", ms: "HTTPS is secure/encrypted; HTTP is not; HTTPS protects sensitive data", expected: ["secure","encrypt","ssl","tls","https","certificate"] },
+    { topic: "HTML", type: 'text', marks: 1, q: "8 What does HTML stand for? [1]", ms: "Hypertext Markup Language", expected: ["hypertext","markup","language","html"] },
+    { topic: "Match Table", type: 'match_table', marks: 3, q: "9 Complete the table. Either the term or the definition is given. Write the missing part in each row. [3]", cols: ["Term", "Definition"], rows: [{ term: "Cookie", def: null }, { term: null, def: "Computer that hosts and delivers web pages" }, { term: "Phishing", def: null }], ms: "Cookie: small file stored by browser; Web server; Phishing: fake emails to steal data", expected: { r0c1: ["file","browser","store","preference"], r1c0: ["web server","server"], r2c1: ["fake","email","steal","data","trick"] } },
+    { topic: "Scenario", type: 'text', marks: 2, q: "10 A company website stores a small text file on a customer's computer when they first visit. The file is deleted when the customer closes the browser. What type of cookie is this? Give one use of such a cookie. [2]", ms: "Session cookie; remember items in cart; keep user logged in during visit", expected: ["session","cart","login","visit","browser"] },
+    { topic: "Cookies", type: 'text', marks: 2, q: "11 Explain the difference between a session cookie and a persistent cookie. [2]", ms: "Session: deleted when browser closes. Persistent: stored for set time/until expiry", expected: ["session","close","browser","persistent","store","time","expire"] },
+    { topic: "Cookies Uses", type: 'text', marks: 2, q: "12 Give two uses of cookies. [2]", ms: "Remember login; shopping cart; preferences; track visits; personalisation", expected: ["login","cart","preference","track","visit","personal"] },
+    { topic: "SSL", type: 'text', marks: 2, q: "13 Explain what is meant by SSL. [2]", ms: "Secure Sockets Layer; encrypts data between browser and server; secure connection", expected: ["secure","socket","layer","encrypt","browser","server"] },
+    { topic: "SSL Uses", type: 'text', marks: 1, q: "14 Give one example of where SSL/HTTPS would be used. [1]", ms: "Online banking; e-commerce; login pages; payment", expected: ["bank","commerce","login","payment","shopping"] },
+    { topic: "Firewalls", type: 'text', marks: 2, q: "15 Explain why firewalls are used. [2]", ms: "Block unauthorised access; monitor traffic; prevent malware; protect network", expected: ["block","access","monitor","traffic","malware","protect","network"] },
+    { topic: "Web Hosting", type: 'text', marks: 1, q: "16 Where are web pages stored? [1]", ms: "Web servers", expected: ["server","web","hosting"] },
+    { topic: "Web Servers", type: 'text', marks: 1, q: "17 What is a web server? [1]", ms: "Computer that hosts/stores and delivers web pages to clients", expected: ["computer","host","store","deliver","web","page","client"] },
+    { topic: "Domain Names", type: 'text', marks: 1, q: "18 What is a domain name? [1]", ms: "Human-readable name for a website (e.g. cambridge.org)", expected: ["domain","name","address","website","readable","human"] },
+    { topic: "ISP", type: 'text', marks: 2, q: "19 What is an ISP and what does it provide? [2]", ms: "Internet Service Provider; access to Internet; connection; email; web hosting", expected: ["internet","service","provider","access","connection","email"] },
+    { topic: "Scenario", type: 'text', marks: 3, q: "20 A user receives an email that looks like it is from their bank. The email asks them to click a link and enter their password. The link goes to a fake website that captures their details.<br><br>(a) What is this type of attack called? [1]<br>(b) Give two ways the user could have identified this as a fake email. [2]", lines: 2, ms: "(a) Phishing (b) Check sender address; suspicious link; spelling mistakes; not HTTPS", expected: ["phishing","phish","sender","link","spell","https","url"] },
+    { topic: "Pharming", type: 'text', marks: 2, q: "21 What is pharming and how does it differ from phishing? [2]", ms: "Pharming redirects browser to fake site without user action; DNS hijacking; phishing uses fake emails/links", expected: ["redirect","fake","website","dns","hijack","email","phishing"] },
+    { topic: "Scenario", type: 'text', marks: 2, q: "22 A user enters a URL in their browser. Describe the process by which the web page is eventually displayed on their screen. [2]", ms: "DNS translates URL to IP; browser sends request to server; server sends HTML; browser interprets and displays", expected: ["dns","ip","request","server","html","display","interpret"] },
+    { topic: "Scenario", type: 'text', marks: 2, q: "23 When buying online, a user enters their password and then receives a code on their phone to complete the purchase. What is this security method called? State one benefit of using it. [2]", ms: "Two-step verification / 2FA; prevents unauthorized access even if password stolen", expected: ["two","step","otp","code","factor","2fa","security"] },
+    { topic: "HTML", type: 'text', marks: 2, q: "24 What is HTML used for? [2]", ms: "Structure and present content on web pages; uses tags/elements", expected: ["structure","content","web","page","tag","element","markup","display"] },
+    { topic: "Internet", type: 'text', marks: 1, q: "25 What type of network is the Internet? [1]", ms: "WAN / Wide Area Network", expected: ["wan","wide","area","network"] },
+    { topic: "HTTPS", type: 'text', marks: 1, q: "26 Give one reason for using HTTPS when entering personal data. [1]", ms: "Encryption; security; prevents interception; protects data", expected: ["encrypt","secure","protect","intercept","data","personal"] },
+    { topic: "Automatic Updates", type: 'text', marks: 1, q: "27 Give one benefit of allowing automatic software updates on a device. [1]", ms: "Security patches; fix vulnerabilities; latest features", expected: ["security","patch","vulnerability","fix","update"] },
+    { topic: "Cloze", type: 'cloze', marks: 4, q: "28 Gloria writes about accessing a website. Use the words below to complete her answer. Each word can be used once.<br><br><b>browser &nbsp; cookies &nbsp; HTML &nbsp; http &nbsp; https &nbsp; IP address &nbsp; MAC address &nbsp; web server</b><br><br>The user enters the URL of the website. The |BLANK| uses the DNS server to look up the |BLANK| of the website. The browser sends a request to the |BLANK| to obtain the website files. The website files are sent as |BLANK| that is interpreted by the browser. [4]", blanks: [["browser"], ["ip address","ip"], ["web server","server"], ["html","hypertext markup language"]], ms: "browser, IP address, web server, HTML", expected: { b0: ["browser"], b1: ["ip","address","ip address"], b2: ["web server","server"], b3: ["html","hypertext","markup","language"] } },
+    { topic: "Match", type: 'match_table', marks: 6, q: "29 Six statements are shown. Write the correct computer term for each statement. [6]", cols: ["Statement", "Term (write your answer)"], rows: [{ term: "Set of rules that must be obeyed when transferring files and data across the internet", def: null }, { term: "Software used to access, translate and display web pages on a user's screen", def: null }, { term: "Collection of multimedia web pages and other information on websites; resources are accessed by a browser", def: null }, { term: "Worldwide collection of interconnected network computers that make use of TCP and IP protocols", def: null }, { term: "Small file or program downloaded when user visits a website; it remembers user preferences and other data", def: null }, { term: "Financial system which allows the transfer of funds and purchasing items electronically", def: null }], ms: "HTTP; web browser; WWW; internet; cookie; digital currency", expected: { r0c1: ["http","hypertext","transfer","protocol"], r1c1: ["browser","web browser"], r2c1: ["www","world wide web","web"], r3c1: ["internet"], r4c1: ["cookie"], r5c1: ["digital","currency","cryptocurrency"] } },
+    { topic: "Scenario", type: 'text', marks: 4, q: "30 A URL being entered is: http://www.urlexample.co.ie/sample_page<br><br>Identify:<br>(a) the domain name [1]<br>(b) the domain type [1]<br>(c) the file name [1]<br>(d) which protocol is being used. [1]", lines: 4, ms: "(a) www.urlexample.co.ie (b) .co.ie (c) sample_page (d) http", expected: ["urlexample","co.ie","sample_page","sample","http","domain"] },
+    { topic: "Scenario", type: 'text', marks: 4, q: "31 John uses two-step verification when purchasing from a website. Place these five stages into their correct order. Write the letters in order (e.g. A, B, C, D, E):<br><br>A – user takes note of the one-time authentication code<br>B – user enters the one-time authentication code into the original device<br>C – user enters website user name and password into device<br>D – user is authenticated and allowed access to website to order items<br>E – one-time authentication code sent to user's email address [4]", lines: 1, ms: "C, E, A, B, D", orderExpected: ["c","e","a","b","d"] },
+    { topic: "Digital Currency", type: 'text', marks: 2, q: "32 What are the main differences between digital currency and cryptocurrency? [2]", ms: "Cryptocurrency is decentralised/no central bank; uses blockchain; digital currency has central banking system", expected: ["decentral","blockchain","central","bank","cryptocurrency"] },
+    { topic: "Scenario", type: 'text', marks: 4, q: "33 A company has several offices. It uses the Internet to transfer data between offices and makes payments using online banking. The company is concerned about spyware.<br><br>(a) Explain what is meant by spyware and how it is used to obtain data. [2]<br>(b) Describe how a firewall can help protect against unauthorised access to data. [2]", lines: 2, ms: "(a) Software that gathers info by monitoring user activity; sends data to cybercriminal (b) Monitors/filters traffic; blocks unauthorised access; warns of external access", expected: ["spyware","monitor","gather","firewall","block","traffic","filter"] },
+    { topic: "Brute Force", type: 'text', marks: 2, q: "34 What is meant by a brute force attack? Describe one way to reduce the risk of such an attack. [2]", ms: "Trial and error to crack passwords; use strong passwords, change regularly", expected: ["trial","error","password","crack","strong","change"] },
+    { topic: "DDoS", type: 'text', marks: 2, q: "35 Explain what is meant by a DDoS attack and one effect it can have. [2]", ms: "Distributed denial of service; floods server with requests from many computers; website unavailable, emails clogged", expected: ["denial","service","flood","request","unavailable","block"] },
+    { topic: "Malware", type: 'match_table', marks: 3, q: "36 Complete the table. Write the correct malware type for each description. [3]", cols: ["Description", "Malware type"], rows: [{ term: "Program that replicates itself to corrupt files; needs active host", def: null }, { term: "Redirects browser to fake website without user action; uses DNS cache poisoning", def: null }, { term: "Encrypts data and holds it hostage until ransom paid", def: null }], ms: "Virus; Pharming (or Phishing); Ransomware", expected: { r0c1: ["virus"], r1c1: ["pharming","pharm"], r2c1: ["ransomware","ransom"] } },
+    { topic: "Proxy Server", type: 'text', marks: 2, q: "37 Describe two functions of a proxy server. [2]", ms: "Filter traffic; hide IP addresses; cache to speed access; block sites; sit between user and web server", expected: ["filter","cache","block","ip","address","intermediary"] },
+    { topic: "Social Engineering", type: 'text', marks: 2, q: "38 What is social engineering? Give one example of how it is used by cybercriminals. [2]", ms: "Manipulating people to break security; fake emails, baiting with USB stick, scareware, phone calls", expected: ["manipulate","trick","email","bait","scareware","trust"] },
+    { topic: "Privacy Settings", type: 'text', marks: 2, q: "39 What are privacy settings and give one example of what they can control. [2]", ms: "Controls on browsers/social networks to limit who accesses profile; do not track, saved payments, browsing history", expected: ["privacy","limit","access","track","browser","profile"] },
+    { topic: "Firewall", type: 'tick_table', marks: 6, q: "40 Six statements are given about firewalls. Tick (✔) to show if each statement is True or False. [6]", rows: [{ stmt: "Firewalls are only available as hardware devices", correct: false }, { stmt: "Firewalls allow a user to set rules for network traffic", correct: true }, { stmt: "Firewalls will automatically stop all malicious traffic", correct: false }, { stmt: "Firewalls only examine traffic entering a network", correct: false }, { stmt: "Firewalls encrypt all data that is transmitted around a network", correct: false }, { stmt: "Firewalls can be used to block access to certain websites", correct: true }], ms: "False, True, False, False, False, True" }
+];
+
+let currentIdx = -1, store = {}, hasReachedEnd = false;
+
+function jumpTo(idx) { if (idx >= 0 && idx < bank.length) { currentIdx = idx; render(); updateReviewButton(); updateNextButton(); } }
+function updateReviewButton() { const btn = document.getElementById('review-btn'); if (btn) btn.disabled = !hasReachedEnd; }
+
+function render() {
+    const qv = document.getElementById('exam-questions-view');
+    const cp = document.getElementById('cover-page-content');
+    if (currentIdx === -1) { qv.style.display = 'none'; cp.style.display = 'block'; updateNextButton(); return; }
+    cp.style.display = 'none'; qv.style.display = 'block';
+    const q = bank[currentIdx];
+    const c = document.getElementById('main-content');
+    document.getElementById('progress-text').textContent = `Question ${currentIdx + 1} of ${bank.length}`;
+    const jumpSel = document.getElementById('jump-select');
+    if (jumpSel) jumpSel.innerHTML = bank.map((_, i) => `<option value="${i}" ${i===currentIdx?'selected':''}>Q${i+1}</option>`).join('');
+    const qWrap = q.topic === 'Scenario' ? ' scenario-box' : '';
+    let html = (q.topic ? `<span class="topic-badge">${q.topic}</span>` : '') + `<div class="q-text${qWrap}">${q.q}</div>`;
+    if (q.type === 'text') {
+        const lines = q.lines || (q.marks||2);
+        for(let i=0;i<lines;i++) html += `<input type="text" class="line-input" placeholder="Answer ${lines>1?'line '+(i+1):''}" oninput="save('t${i}',this.value)" value="${(store[currentIdx]?.['t'+i]||'').replace(/"/g,'&quot;')}">`;
+    } else if (q.type === 'cloze' && q.blanks) {
+        const parts = q.q.split('|BLANK|');
+        for (let i = 0; i < parts.length; i++) {
+            html += parts[i];
+            if (i < q.blanks.length) {
+                html += `<input type="text" class="cloze-input" placeholder="_____" oninput="save('b${i}',this.value)" value="${(store[currentIdx]?.['b'+i]||'').replace(/"/g,'&quot;')}">`;
+            }
+        }
+    } else if (q.type === 'match_table' && q.rows) {
+        html += `<table class="match-table"><thead><tr>`;
+        (q.cols || ['Term','Definition']).forEach(h => { html += `<th>${h}</th>`; });
+        html += `</tr></thead><tbody>`;
+        q.rows.forEach((row, ri) => {
+            html += `<tr>`;
+            html += `<td>${row.term !== null ? row.term : `<input type="text" oninput="save('r${ri}c0',this.value)" value="${(store[currentIdx]?.['r'+ri+'c0']||'').replace(/"/g,'&quot;')}">`}</td>`;
+            html += `<td>${row.def !== null ? row.def : `<input type="text" oninput="save('r${ri}c1',this.value)" value="${(store[currentIdx]?.['r'+ri+'c1']||'').replace(/"/g,'&quot;')}">`}</td>`;
+            html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+    } else if (q.type === 'tick_table' && q.rows) {
+        html += `<table class="tick-table"><thead><tr><th>Statement</th><th>True</th><th>False</th></tr></thead><tbody>`;
+        q.rows.forEach((row, ri) => {
+            const sel = store[currentIdx]?.['tf'+ri] || '';
+            html += `<tr><td>${row.stmt}</td><td><input type="radio" name="tf${ri}" value="true" ${sel==='true'?'checked':''} onchange="save('tf${ri}','true')"></td><td><input type="radio" name="tf${ri}" value="false" ${sel==='false'?'checked':''} onchange="save('tf${ri}','false')"></td></tr>`;
+        });
+        html += `</tbody></table><p style="font-size:0.9rem;color:#666;">Select True or False for each statement.</p>`;
+    }
+    c.innerHTML = html + `<div class="marks">[${q.marks}]</div>`;
+    updateNextButton();
+}
+
+function next() {
+    if (currentIdx < bank.length - 1) { currentIdx++; render(); }
+    else { hasReachedEnd = true; updateReviewButton(); showMS(); }
+    updateNextButton();
+}
+function updateNextButton() {
+    const btn = document.getElementById('next-btn');
+    if (btn) btn.textContent = (currentIdx === bank.length - 1) ? "FINISH & REVIEW" : "NEXT →";
+}
+function prev() { if (currentIdx > -1) { currentIdx--; render(); } }
+
+function formatAnswerForPDF(q, ud, i) {
+    if (!ud || Object.keys(ud).length === 0) return "Not attempted";
+    if (q.type === 'text') {
+        const L = q.lines || (q.marks||2);
+        let s = []; for (let j=0;j<L;j++) if (ud['t'+j]) s.push(ud['t'+j]);
+        return s.length ? s.join('\n') : "Not attempted";
+    }
+    if (q.type === 'cloze') {
+        const parts = []; for (let j=0; j<(q.blanks?.length||0); j++) if (ud['b'+j]) parts.push(`Blank ${j+1}: ${ud['b'+j]}`); 
+        return parts.length ? parts.join('\n') : "Not attempted";
+    }
+    if (q.type === 'match_table') {
+        const parts = []; q.rows?.forEach((row,ri) => { if (row.term===null && ud['r'+ri+'c0']) parts.push(`Row ${ri+1} Term: ${ud['r'+ri+'c0']}`); if (row.def===null && ud['r'+ri+'c1']) parts.push(`Row ${ri+1} Def: ${ud['r'+ri+'c1']}`); });
+        return parts.length ? parts.join('\n') : "Not attempted";
+    }
+    if (q.type === 'tick_table') {
+        const parts = []; q.rows?.forEach((row,ri) => { if (ud['tf'+ri]) parts.push(`Row ${ri+1}: ${ud['tf'+ri]}`); });
+        return parts.length ? parts.join('\n') : "Not attempted";
+    }
+    return JSON.stringify(ud);
+}
+
+function stampPDFWatermark(doc) {
+    const pages = doc.getNumberOfPages();
+    doc.setTextColor(140, 140, 140);
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "normal");
+    for (let p = 1; p <= pages; p++) {
+        doc.setPage(p);
+        doc.text("Designed by Adeel Kapasi", 105, 148, { align: "center" });
+    }
+    doc.setTextColor(0, 0, 0);
+}
+
+function saveToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const name = document.getElementById('cand-name').value || "Unknown";
+    const centre = document.getElementById('centre-num').value || "N/A";
+    const candNum = document.getElementById('cand-num').value || "N/A";
+    doc.setFontSize(18); doc.text("Cambridge 2210 Ch5 - Internet & Its Uses - Answers", 20, 25);
+    doc.setFontSize(10); doc.text(`Candidate: ${name}  |  Centre: ${centre}  |  Candidate No: ${candNum}`, 20, 32);
+    doc.line(20, 36, 190, 36);
+    let y = 45, pageNum = 1;
+    bank.forEach((q, i) => {
+        if (y > 260) { doc.addPage(); pageNum++; y = 20; doc.setFontSize(9); doc.text(`Page ${pageNum}`, 185, 288); }
+        doc.setFont("helvetica","bold"); doc.text(`Question ${i+1} [${q.marks}]`, 20, y); y += 6;
+        doc.setFont("helvetica","normal"); doc.setFontSize(10);
+        const qText = q.q.replace(/\[?\d+\]?$/, '').replace(/<[^>]*>?/g,'');
+        doc.text(doc.splitTextToSize(qText, 170)[0] || '', 20, y); y += 8;
+        doc.setTextColor(0,0,128);
+        const ansText = formatAnswerForPDF(q, store[i], i);
+        const lines = doc.splitTextToSize(ansText, 165);
+        lines.forEach(l => { if (y > 275) { doc.addPage(); pageNum++; y = 20; } doc.text(l, 25, y); y += 6; });
+        doc.setTextColor(0,0,0); y += 8;
+    });
+    doc.setFontSize(9); doc.text(`Document generated: ${new Date().toLocaleString()}`, 20, 290);
+    stampPDFWatermark(doc);
+    doc.save(`${name}_2210_Ch5_Internet_Answers.pdf`);
+}
+
+function save(id, val) { if (!store[currentIdx]) store[currentIdx] = {}; store[currentIdx][id] = val; }
+
+function autoMark(q, ud) {
+    if (!q.expected) return null;
+    const ex = q.expected;
+    if (q.type === 'text') {
+        const L = q.lines || 1;
+        let ans = ''; for (let j = 0; j < L; j++) ans += ' ' + (ud?.['t'+j] || '');
+        ans = ans.trim().toLowerCase();
+        if (q.orderExpected) {
+            const norm = ans.replace(/[\s,;.]+/g,'');
+            const want = (q.orderExpected.join('') || '').toLowerCase();
+            const sc = (norm.includes(want) || norm === want) ? q.marks : 0;
+            return { score: sc, max: q.marks };
+        }
+        const sc = ex && ex.some(e => ans.includes(String(e).toLowerCase())) ? q.marks : 0;
+        return { score: sc, max: q.marks };
+    }
+    if (q.type === 'cloze' && typeof ex === 'object' && !Array.isArray(ex)) {
+        let sc = 0; for (let k in ex) { const v = (ud?.[k]||'').toLowerCase(); if (ex[k].some(opt => v.includes(String(opt).toLowerCase()))) sc += 1; }
+        return { score: sc, max: q.marks };
+    }
+    if (q.type === 'match_table' && typeof ex === 'object') {
+        let sc = 0; for (let k in ex) { const v = (ud?.[k]||'').toLowerCase(); if (ex[k].some(opt => v.includes(String(opt).toLowerCase()))) sc += 1; }
+        return { score: sc, max: q.marks };
+    }
+    if (q.type === 'tick_table') {
+        let sc = 0; q.rows?.forEach((row,ri) => { const u = ud?.['tf'+ri]; const c = row.correct; if (c !== undefined && String(u) === String(c)) sc += 1; });
+        return { score: sc, max: q.marks };
+    }
+    return null;
+}
+
+function showMS() {
+    if (!hasReachedEnd) { alert("Complete all questions first. Use NEXT to reach the end of the test."); return; }
+    let totalSc = 0, totalMx = 0;
+    let html = "";
+    bank.forEach((q, i) => {
+        const ud = store[i];
+        const formatted = formatAnswerForPDF(q, ud, i);
+        const am = autoMark(q, ud);
+        if (am) { totalSc += am.score; totalMx += am.max; }
+        let sh = am ? `<span style="font-weight:bold;color:${am.score===am.max?'green':'#b8860b'}">${am.score}/${am.max}</span>` : '';
+        html += `<div style="margin-bottom:15px;border-bottom:1px solid #ddd;padding-bottom:10px;"><h3 style="margin:0;color:var(--navy)">Question ${i+1} ${q.topic||''} ${sh}</h3><p style="background:#f9f9f9;padding:10px;"><b>Mark scheme:</b> ${q.ms}</p><p style="font-size:0.9rem;color:blue;"><b>Your answer:</b><br>${formatted.replace(/\n/g,'<br>')}</p></div>`;
+    });
+    document.getElementById('ms-total').innerHTML = `TOTAL: ${totalSc} / ${totalMx} marks`;
+    document.getElementById('ms-content').innerHTML = html;
+    document.getElementById('ms-overlay').style.display = 'block';
+}
+
+window.onload = function() { render(); updateReviewButton(); updateNextButton(); };
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then((reg) => { reg.update(); })
+      .catch((err) => console.warn('[CBT] Service worker registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "2210 Ch5 Internet & Its Uses CBT",
+  "short_name": "Internet CBT",
+  "description": "Cambridge 2210 Computer Science - Chapter 5 Internet and Its Uses Computer Based Test",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#525659",
+  "theme_color": "#002147",
+  "orientation": "any",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
